@@ -26,7 +26,7 @@ const OutwardPage = () => {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [form, setForm] = useState({ item_id: '', qty: 1, notes: '' });
 
-  const { data: recordsData, refetch: refetchRecords } = useQuery({
+  const { data: recordsData, } = useQuery({
     queryKey: ['outwards'],
     queryFn: () => api.get('/v1/outwards').then(res => res.data),
     enabled: !!user 
@@ -54,7 +54,7 @@ const OutwardPage = () => {
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (id: number) => api.delete(`/v1/outwards/${id}`),
+    mutationFn: (id: number) => api.del(`/v1/outwards/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['outwards'] });
       queryClient.invalidateQueries({ queryKey: ['items'] });
