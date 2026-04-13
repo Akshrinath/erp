@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import path from 'path';
 import db from './db';
 import authRouter from './routes/auth';
 import itemsRouter from './routes/items';
@@ -15,12 +16,14 @@ const app = express();
 
 const PORT = process.env.PORT || 3003;
 
+// ✅ Fix CORS for production
 app.use(cors({
-  origin: 'http://localhost:3000',
+  origin: process.env.NODE_ENV === 'production' ? '*' : 'http://localhost:3000',
   credentials: true
 }));
 app.use(express.json());
 
+// API Routes
 app.use('/api/v1/auth', authRouter);
 app.use('/api/v1/items', itemsRouter);
 app.use('/api/v1/customers', customersRouter);
@@ -45,7 +48,14 @@ app.get('/api/v1/test-db', (req, res) => {
   }
 });
 
+// ✅ Serve React frontend
+app.use(express.static(path.join(__dirname, '../../frontend/dist')));
+
+// ✅ Handle React routing - must be last!
+app.get('*', (req, res) => {
+  res.sendFile(path.join(__dirname, '../../frontend/dist/index.html'));
+});
+
 app.listen(PORT, () => {
   console.log(`ERP Backend running on http://localhost:${PORT}`);
 });
-
