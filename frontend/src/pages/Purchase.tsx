@@ -101,10 +101,10 @@ const PurchasePage = () => {
     setShowModal(true);
   };
 
-  const handleEditPurchase = (id: number) => {
-    setEditingPurchaseId(id);
-    setShowModal(true);
-  };
+  // const handleEditPurchase = (id: number) => {
+  //   setEditingPurchaseId(id);
+  //   setShowModal(true);
+  // };
 
 
   const handleViewPurchaseInvoice = async (purchase: any) => {
