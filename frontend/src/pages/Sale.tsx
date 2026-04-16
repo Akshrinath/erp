@@ -8,7 +8,6 @@ import Modal from '../components/Modal';
 import PrintModal from '../components/PrintModal';
 import SaleInvoice from '../components/SaleInvoice';
 
-
 const SalePage = () => {
   const { user } = useAuth();
   const { get, post, put, del } = useApi();
@@ -17,7 +16,6 @@ const SalePage = () => {
   const [editingSaleId, setEditingSaleId] = useState<number | null>(null);
   const [selectedSale, setSelectedSale] = useState<any>(null);
   const [showInvoiceModal, setShowInvoiceModal] = useState(false);
-
 
   const [sale, setSale] = useState({ customer_id: '', total: 0 });
   const [saleItems, setSaleItems] = useState([{ item_id: '', qty: 1, price: 0 }]);
@@ -99,12 +97,10 @@ const SalePage = () => {
     setSale(prev => ({ ...prev, total }));
   };
 
-
   const handleSubmit = () => {
     saleMutation.mutate();
   };
 
-  // Reset form when opening new
   const handleNewSale = () => {
     setEditingSaleId(null);
     setSale({ customer_id: '', total: 0 });
@@ -117,7 +113,6 @@ const SalePage = () => {
     setShowModal(true);
   };
 
-
   const handleViewInvoice = async (sale: any) => {
     try {
       const response = await get(`/v1/sales/${sale.id}`);
@@ -128,14 +123,11 @@ const SalePage = () => {
     }
   };
 
-
-
   if (!user) return <div>Loading...</div>;
 
   return (
     <div className="p-8">
       <div className="flex justify-between items-center mb-8">
-
         <h1 className="text-3xl font-bold text-gray-900">Sales</h1>
         <button 
           onClick={handleNewSale}
@@ -143,59 +135,55 @@ const SalePage = () => {
         >
           New Sale
         </button>
-
       </div>
 
-      <div className="bg-white shadow overflow-hidden sm:rounded-lg">
-        <table className="min-w-full divide-y divide-gray-200">
-          <thead className="bg-gray-50">
-            <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="bg-white divide-y divide-gray-200">
-            {salesData?.map((sale: any) => (
-              <tr key={sale.id}>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{sale.id}</td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{sale.customer_name}</td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${sale.total.toFixed(2)}</td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{sale.date}</td>
-                <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-
-
-                  <button 
-                    onClick={() => handleEditSale(sale)}
-                    className="text-blue-600 hover:text-blue-900 mr-2"
-                    title="Edit"
-                  >
-                    ✏️
-                  </button>
-
-                  <button 
-                    onClick={() => deleteSaleMutation.mutate(sale.id)}
-                    className="text-red-600 hover:text-red-900 mr-2"
-                    title="Delete"
-                  >
-                    🗑️
-                  </button>
-                  <button 
-                    onClick={() => handleViewInvoice(sale)}
-                    className="text-green-600 hover:text-green-900"
-                    title="View Invoice"
-                  >
-                    👁️
-                  
-                  </button>
-                </td>
-
+      <div className="bg-white shadow-lg rounded-lg overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="min-w-full divide-y divide-gray-200">
+            <thead className="bg-gray-50">
+              <tr>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
               </tr>
-            )) || <tr><td colSpan={5} className="px-6 py-4 text-center text-gray-500">No sales</td></tr>}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="bg-white divide-y divide-gray-200">
+              {salesData?.map((sale: any) => (
+                <tr key={sale.id}>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{sale.id}</td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{sale.customer_name}</td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${sale.total.toFixed(2)}</td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{sale.date}</td>
+                  <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                    <button 
+                      onClick={() => handleEditSale(sale)}
+                      className="text-blue-600 hover:text-blue-900 mr-2"
+                      title="Edit"
+                    >
+                      ✏️
+                    </button>
+                    <button 
+                      onClick={() => deleteSaleMutation.mutate(sale.id)}
+                      className="text-red-600 hover:text-red-900 mr-2"
+                      title="Delete"
+                    >
+                      🗑️
+                    </button>
+                    <button 
+                      onClick={() => handleViewInvoice(sale)}
+                      className="text-green-600 hover:text-green-900"
+                      title="View Invoice"
+                    >
+                      👁️
+                    </button>
+                  </td>
+                </tr>
+              )) || <tr><td colSpan={5} className="px-6 py-4 text-center text-gray-500">No sales</td></tr>}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       <Modal isOpen={showModal} onClose={() => {
@@ -288,7 +276,6 @@ const SalePage = () => {
         </div>
       </Modal>
 
-
       <PrintModal isOpen={showInvoiceModal} onClose={() => setShowInvoiceModal(false)} title="Sales Invoice">
         {selectedSale && (
           <SaleInvoice 
@@ -305,10 +292,8 @@ const SalePage = () => {
           />
         )}
       </PrintModal>
-
     </div>
   );
 };
 
 export default SalePage;
-

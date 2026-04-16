@@ -7,19 +7,14 @@ import Modal from '../components/Modal';
 import PrintModal from '../components/PrintModal';
 import PurchaseInvoice from '../components/PurchaseInvoice';
 
-
 const PurchasePage = () => {
   const { user } = useAuth();
   const api = useApi();
-
   const queryClient = useQueryClient();
-
   const [showModal, setShowModal] = useState(false);
   const [editingPurchaseId, setEditingPurchaseId] = useState<number | null>(null);
   const [selectedPurchase, setSelectedPurchase] = useState<any>(null);
   const [showInvoiceModal, setShowInvoiceModal] = useState(false);
-
-
   const [purchase, setPurchase] = useState({ supplier_id: '', total: 0 });
   const [purchaseItems, setPurchaseItems] = useState([{ item_id: '', qty: 1, price: 0 }]);
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
@@ -30,7 +25,6 @@ const PurchasePage = () => {
     queryFn: () => api.get('/v1/purchases').then(res => res.data),
     enabled: !!user 
   });
-
 
   const purchaseMutation = useMutation({
     mutationFn: () => {
@@ -61,10 +55,8 @@ const PurchasePage = () => {
 
   const deletePurchaseMutation = useMutation({
     mutationFn: (id: number) => api.del(`/v1/purchases/${id}`),
-
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['purchases'] })
   });
-
 
   const handleAddItem = () => {
     setPurchaseItems(prev => [...prev, { item_id: '', qty: 1, price: 0 }]);
@@ -93,19 +85,12 @@ const PurchasePage = () => {
     purchaseMutation.mutate();
   };
 
-  // Reset form when opening new
   const handleNewPurchase = () => {
     setEditingPurchaseId(null);
     setPurchase({ supplier_id: '', total: 0 });
     setPurchaseItems([{ item_id: '', qty: 1, price: 0 }]);
     setShowModal(true);
   };
-
-  // const handleEditPurchase = (id: number) => {
-  //   setEditingPurchaseId(id);
-  //   setShowModal(true);
-  // };
-
 
   const handleViewPurchaseInvoice = async (purchase: any) => {
     try {
@@ -122,7 +107,6 @@ const PurchasePage = () => {
     api.get('/v1/suppliers').then(res => setSuppliers(res.data));
     api.get('/v1/items').then(res => setItems(res.data));
   }, [user]);
-
 
   useEffect(() => {
     if (editingPurchaseId && !showModal) return; // Prevent loop
@@ -156,14 +140,9 @@ const PurchasePage = () => {
     if (editingPurchaseId) {
       fetchEditData();
     }
-  }, [editingPurchaseId]); // Remove api from deps
-
-
-
-
+  }, [editingPurchaseId, api]);
 
   if (!user) return <div className="flex justify-center items-center min-h-screen">Loading...</div>;
-
 
   return (
     <div className="p-8">
@@ -177,87 +156,80 @@ const PurchasePage = () => {
         </button>
       </div>
 
-
-      <div className="bg-white shadow overflow-hidden sm:rounded-lg">
-        <table className="min-w-full divide-y divide-gray-200">
-          <thead className="bg-gray-50">
-            <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Supplier</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="bg-white divide-y divide-gray-200">
-            {purchasesData?.map((purchase: any) => (
-              <tr key={purchase.id}>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{purchase.id}</td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{purchase.supplier_name}</td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${purchase.total.toFixed(2)}</td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{purchase.date}</td>
-                <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                  <button 
-                    onClick={() => {
-                      setEditingPurchaseId(purchase.id);
-                      setShowModal(true);
-                    }}
-                    className="text-blue-600 hover:text-blue-900 mr-2"
-                    title="Edit"
-                  >
-                    ✏️
-                  </button>
-                  <button 
-                    onClick={() => deletePurchaseMutation.mutate(purchase.id)}
-                    className="text-red-600 hover:text-red-900 mr-2"
-                    title="Delete"
-                  >
-                    🗑️
-                  </button>
-                  <button 
-                    onClick={() => handleViewPurchaseInvoice(purchase)}
-                    className="text-green-600 hover:text-green-900"
-                    title="View Invoice"
-                  >
-                    👁️
-                  </button>
-                </td>
-
+      <div className="bg-white shadow-lg rounded-lg overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="min-w-full divide-y divide-gray-200">
+            <thead className="bg-gray-50">
+              <tr>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Supplier</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
               </tr>
-            )) || <tr><td colSpan={5} className="px-6 py-4 text-center text-gray-500">No purchases</td></tr>}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="bg-white divide-y divide-gray-200">
+              {purchasesData?.map((purchase: any) => (
+                <tr key={purchase.id}>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{purchase.id}</td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{purchase.supplier_name}</td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${purchase.total.toFixed(2)}</td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{purchase.date}</td>
+                  <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                    <button 
+                      onClick={() => {
+                        setEditingPurchaseId(purchase.id);
+                        setShowModal(true);
+                      }}
+                      className="text-blue-600 hover:text-blue-900 mr-2"
+                      title="Edit"
+                    >
+                      ✏️
+                    </button>
+                    <button 
+                      onClick={() => deletePurchaseMutation.mutate(purchase.id)}
+                      className="text-red-600 hover:text-red-900 mr-2"
+                      title="Delete"
+                    >
+                      🗑️
+                    </button>
+                    <button 
+                      onClick={() => handleViewPurchaseInvoice(purchase)}
+                      className="text-green-600 hover:text-green-900"
+                      title="View Invoice"
+                    >
+                      👁️
+                    </button>
+                  </td>
+                </tr>
+              )) || <tr><td colSpan={5} className="px-6 py-4 text-center text-gray-500">No purchases</td></tr>}
+            </tbody>
+          </table>
+        </div>
       </div>
 
+      <PrintModal isOpen={showInvoiceModal} onClose={() => setShowInvoiceModal(false)} title="Purchase Invoice">
+        {selectedPurchase && (
+          <PurchaseInvoice 
+            id={selectedPurchase.purchase?.id || selectedPurchase.id || 0}
+            date={selectedPurchase.purchase?.date || selectedPurchase.date || ''}
+            supplierName={selectedPurchase.purchase?.supplier_name || selectedPurchase.supplier_name || ''}
+            items={selectedPurchase.items.map((item: any) => ({
+              item_id: item.item_id,
+              name: item.item_name || 'Item',
+              qty: item.qty,
+              price: item.price
+            })) || []}
+            total={selectedPurchase.purchase?.total || selectedPurchase.total || 0}
+          />
+        )}
+      </PrintModal>
 
-        <PrintModal isOpen={showInvoiceModal} onClose={() => setShowInvoiceModal(false)} title="Purchase Invoice">
-          {selectedPurchase && (
-            <PurchaseInvoice 
-              id={selectedPurchase.purchase?.id || selectedPurchase.id || 0}
-              date={selectedPurchase.purchase?.date || selectedPurchase.date || ''}
-              supplierName={selectedPurchase.purchase?.supplier_name || selectedPurchase.supplier_name || ''}
-              items={selectedPurchase.items.map((item: any) => ({
-                item_id: item.item_id,
-                name: item.item_name || 'Item',
-                qty: item.qty,
-                price: item.price
-              })) || []}
-              total={selectedPurchase.purchase?.total || selectedPurchase.total || 0}
-            />
-          )}
-        </PrintModal>
-
-
-
-
-        <Modal isOpen={showModal} onClose={() => {
-            setShowModal(false);
-            setEditingPurchaseId(null);
-          }} title={editingPurchaseId ? 'Edit Purchase' : 'New Purchase'}>
+      <Modal isOpen={showModal} onClose={() => {
+          setShowModal(false);
+          setEditingPurchaseId(null);
+        }} title={editingPurchaseId ? 'Edit Purchase' : 'New Purchase'}>
         <div className="space-y-6">
-
-
-
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Supplier *</label>
             <select 
@@ -271,8 +243,6 @@ const PurchasePage = () => {
               ))}
             </select>
           </div>
-
-          
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Items</label>
             <div className="space-y-3">
@@ -322,12 +292,10 @@ const PurchasePage = () => {
               </button>
             </div>
           </div>
-
           <div className="text-right">
             <label className="block text-lg font-bold text-gray-900 mb-2">Total: ${purchase.total.toFixed(2)}</label>
           </div>
         </div>
-
         <div className="flex justify-end space-x-3 pt-6 border-t">
           <button 
             type="button"
@@ -342,7 +310,7 @@ const PurchasePage = () => {
             disabled={purchaseMutation.isPending || !purchase.supplier_id || purchaseItems.every(item => !item.item_id)}
             className="px-6 py-3 bg-green-500 text-white rounded-md hover:bg-green-600 disabled:opacity-50 font-medium"
           >
-{purchaseMutation.isPending ? 'Saving...' : (editingPurchaseId ? 'Update Purchase' : 'Save Purchase')}
+            {purchaseMutation.isPending ? 'Saving...' : (editingPurchaseId ? 'Update Purchase' : 'Save Purchase')}
           </button>
         </div>
       </Modal>
@@ -351,3 +319,4 @@ const PurchasePage = () => {
 };
 
 export default PurchasePage;
+

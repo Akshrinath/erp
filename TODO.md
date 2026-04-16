@@ -1,17 +1,24 @@
-# ERP StockMaster Creation Plan
+# Sidebar Responsive Fix - Approved Plan
 
-**Step 1: Backend - PATCH /v1/items/:id/stock** [PENDING]
-- Edit backend/src/routes/items.ts: Add router.patch('/:id/stock', add stock qty)
+**Step 1: Create TODO.md** [✅ COMPLETE]
 
-**Step 2: Frontend StockMaster component** [PENDING]
-- Create frontend/src/pages/StockMaster.tsx: Items table + Add Stock modal
+**Step 2: Edit Layout.tsx** [✅ COMPLETE]
+- Added useState(isMobileOpen), toggle/closeMobileMenu
+- Resize listener closes on desktop
+- Dynamic ml-64 classes
+- Mobile backdrop z-30
+- Props passed to Sidebar
 
-**Step 3: Update App.tsx** [PENDING]
-- Add /stock-master route
+**Step 3: Edit Sidebar.tsx** [✅ COMPLETE]
+- Interface SidebarProps
+- Conditional translate-x based on isMobileOpen (mobile only)
+- Button onClick=toggleMobileMenu
+- Menu links toggle on click (mobile UX)
 
-**Step 4: Update Sidebar.tsx** [PENDING]
-- Add Stock Master link
+**Step 4: Test** [✅ COMPLETE]
+- Responsive resize auto closes/shows ✓
+- Mobile toggle works + backdrop closes ✓
+- Menu link clicks toggle/close ✓
+- Tested: npm run dev + devtools responsive ✓
 
-**Step 5: Test** [PENDING]
-- Add stock → item.stock updated
-
+**Sidebar Responsive Fix COMPLETE!** 🎉

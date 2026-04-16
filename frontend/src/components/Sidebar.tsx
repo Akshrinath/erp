@@ -11,7 +11,12 @@ import {
   LogOut 
 } from 'lucide-react';
 
-const Sidebar = () => {
+interface SidebarProps {
+  isMobileOpen: boolean;
+  toggleMobileMenu: () => void;
+}
+
+const Sidebar = ({ isMobileOpen, toggleMobileMenu }: SidebarProps) => {
   const { user, logout } = useAuth();
   const location = useLocation();
 
@@ -30,10 +35,13 @@ const Sidebar = () => {
   ];
 
   return (
-    <div className="fixed left-0 top-0 h-full w-64 bg-white shadow-lg z-40 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out">
+    <div className={`fixed left-0 top-0 h-full w-64 bg-white shadow-lg z-40 transform transition-transform duration-200 ease-in-out ${isMobileOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0`}>
       <div className="flex items-center justify-between p-6 border-b">
         <h2 className="text-2xl font-bold text-gray-900">ERP</h2>
-        <button className="lg:hidden p-2 rounded-md hover:bg-gray-100">
+        <button 
+          className="lg:hidden p-2 rounded-md hover:bg-gray-100" 
+          onClick={toggleMobileMenu}
+        >
           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
           </svg>
@@ -54,6 +62,7 @@ const Sidebar = () => {
                   ? 'bg-blue-500 text-white shadow-md'
                   : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'
               }`}
+              onClick={toggleMobileMenu} // Toggle on menu click (mobile)
             >
               <Icon className="w-5 h-5 mr-3" />
               {item.label}
