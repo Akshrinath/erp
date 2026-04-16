@@ -19,6 +19,34 @@ router.get('/', (req, res) => {
   }
 });
 
+router.get('/:id', (req, res) => {
+  try {
+    const id = parseInt(req.params.id);
+    const purchase = db.prepare(`
+      SELECT p.*, s.name as supplier_name 
+      FROM purchases p 
+      JOIN suppliers s ON p.supplier_id = s.id 
+      WHERE p.id = ?
+    `).get(id);
+    
+    if (!purchase) {
+      return res.status(404).json({ error: 'Purchase not found' });
+    }
+    
+    const items = db.prepare(`
+      SELECT pi.*, i.name 
+      FROM purchase_items pi 
+      JOIN items i ON pi.item_id = i.id 
+      WHERE pi.purchase_id = ?
+    `).all(id);
+    
+    res.json({ purchase, items });
+  } catch (error) {
+    res.status(500).json({ error: (error as Error).message });
+  }
+});
+
+
 router.post('/', (req, res) => {
   const body = req.body || {};
   const tx = db.transaction(() => {

@@ -5,6 +5,9 @@ import useApi from '../hooks/useApi';
 
 import { Item, Customer } from '../types';
 import Modal from '../components/Modal';
+import PrintModal from '../components/PrintModal';
+import SaleInvoice from '../components/SaleInvoice';
+
 
 const SalePage = () => {
   const { user } = useAuth();
@@ -12,6 +15,9 @@ const SalePage = () => {
   const queryClient = useQueryClient();
   const [showModal, setShowModal] = useState(false);
   const [editingSaleId, setEditingSaleId] = useState<number | null>(null);
+  const [selectedSale, setSelectedSale] = useState<any>(null);
+  const [showInvoiceModal, setShowInvoiceModal] = useState(false);
+
 
   const [sale, setSale] = useState({ customer_id: '', total: 0 });
   const [saleItems, setSaleItems] = useState([{ item_id: '', qty: 1, price: 0 }]);
@@ -93,30 +99,51 @@ const SalePage = () => {
     setSale(prev => ({ ...prev, total }));
   };
 
+
   const handleSubmit = () => {
     saleMutation.mutate();
   };
 
-  const handleEdit = (sale: any) => {
+  // Reset form when opening new
+  const handleNewSale = () => {
+    setEditingSaleId(null);
+    setSale({ customer_id: '', total: 0 });
+    setSaleItems([{ item_id: '', qty: 1, price: 0 }]);
+    setShowModal(true);
+  };
+
+  const handleEditSale = (sale: any) => {
     setEditingSaleId(sale.id);
     setShowModal(true);
   };
+
+
+  const handleViewInvoice = async (sale: any) => {
+    try {
+      const response = await get(`/v1/sales/${sale.id}`);
+      setSelectedSale(response.data);
+      setShowInvoiceModal(true);
+    } catch (error) {
+      console.error('Error loading invoice:', error);
+    }
+  };
+
+
 
   if (!user) return <div>Loading...</div>;
 
   return (
     <div className="p-8">
       <div className="flex justify-between items-center mb-8">
+
         <h1 className="text-3xl font-bold text-gray-900">Sales</h1>
         <button 
-          onClick={() => {
-            setEditingSaleId(null);
-            setShowModal(true);
-          }}
+          onClick={handleNewSale}
           className="bg-blue-500 text-white px-6 py-2 rounded-lg hover:bg-blue-600"
         >
           New Sale
         </button>
+
       </div>
 
       <div className="bg-white shadow overflow-hidden sm:rounded-lg">
@@ -138,19 +165,33 @@ const SalePage = () => {
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${sale.total.toFixed(2)}</td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{sale.date}</td>
                 <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+
+
                   <button 
-                    onClick={() => handleEdit(sale)}
+                    onClick={() => handleEditSale(sale)}
                     className="text-blue-600 hover:text-blue-900 mr-2"
+                    title="Edit"
                   >
-                    Edit
+                    ✏️
                   </button>
+
                   <button 
                     onClick={() => deleteSaleMutation.mutate(sale.id)}
-                    className="text-red-600 hover:text-red-900"
+                    className="text-red-600 hover:text-red-900 mr-2"
+                    title="Delete"
                   >
-                    Delete
+                    🗑️
+                  </button>
+                  <button 
+                    onClick={() => handleViewInvoice(sale)}
+                    className="text-green-600 hover:text-green-900"
+                    title="View Invoice"
+                  >
+                    👁️
+                  
                   </button>
                 </td>
+
               </tr>
             )) || <tr><td colSpan={5} className="px-6 py-4 text-center text-gray-500">No sales</td></tr>}
           </tbody>
@@ -246,8 +287,28 @@ const SalePage = () => {
           </button>
         </div>
       </Modal>
+
+
+      <PrintModal isOpen={showInvoiceModal} onClose={() => setShowInvoiceModal(false)} title="Sales Invoice">
+        {selectedSale && (
+          <SaleInvoice 
+            id={selectedSale.sale?.id || selectedSale.id || 0}
+            date={selectedSale.sale?.date || selectedSale.date || ''}
+            customerName={selectedSale.sale?.customer_name || selectedSale.customer_name || ''}
+            items={selectedSale.items.map((item: any) => ({
+              item_id: item.item_id,
+              name: item.item_name || 'Item',
+              qty: item.qty,
+              price: item.price
+            })) || []}
+            total={selectedSale.sale?.total || selectedSale.total || 0}
+          />
+        )}
+      </PrintModal>
+
     </div>
   );
 };
 
 export default SalePage;
+

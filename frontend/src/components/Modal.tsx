@@ -27,14 +27,14 @@ const Modal = ({ isOpen, onClose, title, children }: ModalProps) => {
         <div className="p-6">
           {children}
         </div>
-        <div className="p-6 border-t bg-gray-50 flex justify-end space-x-3">
+        {/* <div className="p-6 border-t bg-gray-50 flex justify-end space-x-3 print:hidden data-[no-print]:hidden">
           <button
             onClick={onClose}
             className="px-6 py-2 text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
           >
-            Cancel
+            Close
           </button>
-        </div>
+        </div> */}
       </div>
     </div>
   );
